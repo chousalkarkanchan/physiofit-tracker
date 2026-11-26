@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B4A42">
+<title>Try Physiofit · Web app</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="./image-slot.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Manrope', sans-serif; -webkit-font-smoothing: antialiased; text-wrap: pretty; }
+  button, input { font-family: 'Manrope', sans-serif; }
+  button { cursor: pointer; }
+
+  /* ---------- theme tokens ---------- */
+  .pf {
+    --bg:#FAF9F4; --bg2:#EFEDE4; --surface:#FFFFFF; --surface2:#F3F1E9; --ink:#17231E; --ink2:#3A4038; --muted:#5C665F;
+    --line:#E2DFD3; --line2:#D9D6C9; --primary:#146B5E; --primaryHover:#0B4A42; --onPrimary:#FFFFFF; --tint:#E7F3EC;
+    --progress:#6E8B12; --lime:#D6E85A; --caution:#B4332A; --cautionBg:#FBE9E6; --heading:#0B4A42;
+    --band:#0B4A42; --bandInk:#FFFFFF; --bandMuted:#C7DBD4; --bandCard:#123F39; --bandLine:#1D5A50; --bandAccent:#D6E85A;
+    --frame:#2A3A34; --screen:#FAF9F4; --splash:#0B4A42; --homeInd:#C4C1B4; --warm:#FBF3D9;
+    --glow: rgba(20,107,94,0.18); --navBg: rgba(250,249,244,0.86); --logoA:#1F8A78; --logoB:#0B4A42;
+    background: var(--bg); color: var(--ink); min-height: 100vh; overflow-x: clip;
+    transition: background .35s ease, color .35s ease;
+  }
+  .pf.dark {
+    --bg:#080D0B; --bg2:#0B1613; --surface:#0E1714; --surface2:#152420; --ink:#EDF3EF; --ink2:#C6D4CE; --muted:#98A9A1;
+    --line:#24352E; --line2:#2A3D36; --primary:#2FBF9B; --primaryHover:#5AD6B6; --onPrimary:#06120E; --tint:#152A24;
+    --progress:#C8E85A; --lime:#C8E85A; --caution:#FF9A8B; --cautionBg:#2A1512; --heading:#EDF3EF;
+    --band:#08201B; --bandInk:#FFFFFF; --bandMuted:#9FC4B9; --bandCard:#0C2A23; --bandLine:#1C5044; --bandAccent:#C8E85A;
+    --frame:#1C2A25; --screen:#0E1714; --splash:#08201B; --homeInd:#41524B; --warm:#2A2A1C;
+    --glow: rgba(47,191,155,0.16); --navBg: rgba(8,13,11,0.82); --logoA:#C8E85A; --logoB:#2FBF9B;
+  }
+  .pf a { color: var(--primary); text-decoration: none; }
+  .pf a:hover { color: var(--primaryHover); }
+  .pf :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; border-radius: 6px; }
+
+  /* ---------- layout + type ---------- */
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+  .eyebrow { margin: 0 0 14px; font-size: 13px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--primary); }
+  .h2 { margin: 0 0 18px; font-size: clamp(30px, 4vw, 50px); line-height: 1.08; font-weight: 800; letter-spacing: -0.03em; color: var(--heading); }
+  .lead { margin: 0; font-size: 18px; line-height: 1.65; color: var(--muted); max-width: 680px; }
+  .pf.lg .lead { font-size: 21px; }
+  .pf.lg .body { font-size: 18px !important; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 28px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 24px; border-radius: 100px; border: none; background: var(--primary); color: var(--onPrimary) !important; font-weight: 800; font-size: 15px; transition: transform .2s ease, background .2s ease; }
+  .btn:hover { background: var(--primaryHover); transform: translateY(-1px); }
+  .btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 100px; border: 1px solid var(--line2); background: transparent; color: var(--ink) !important; font-weight: 700; font-size: 15px; }
+  .btn-ghost:hover { border-color: var(--primary); }
+  .chip { min-height: 44px; padding: 0 18px; border-radius: 100px; border: 1px solid var(--line2); background: var(--surface); color: var(--ink2); font-size: 14.5px; font-weight: 600; transition: all .2s ease; }
+  .chip:hover { border-color: var(--primary); }
+  .chip.on { background: var(--primary); border-color: var(--primary); color: var(--onPrimary); font-weight: 800; }
+  .seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 100px; background: var(--bg2); border: 1px solid var(--line); }
+  .seg button { min-height: 40px; padding: 0 18px; border-radius: 100px; border: none; background: transparent; color: var(--muted); font-weight: 700; font-size: 14px; }
+  .seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+
+  /* ---------- reveal on scroll (only once JS arms it) ---------- */
+  .pf.armed .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+  .pf.armed .reveal.in { opacity: 1; transform: none; }
+  .pf.armed .reveal.d1 { transition-delay: .08s; } .pf.armed .reveal.d2 { transition-delay: .16s; } .pf.armed .reveal.d3 { transition-delay: .24s; }
+
+  /* ---------- story chapters ---------- */
+  .chapter { min-height: 78vh; display: flex; flex-direction: column; justify-content: center; padding: 40px 0; }
+  .chapter .num { font-size: 13px; font-weight: 800; letter-spacing: .14em; color: var(--primary); margin: 0 0 14px; }
+  .chapter h3 { margin: 0 0 16px; font-size: clamp(28px, 3.4vw, 42px); line-height: 1.1; font-weight: 800; letter-spacing: -0.025em; color: var(--heading); }
+  .chapter p.body { margin: 0 0 18px; font-size: 17px; line-height: 1.65; color: var(--muted); max-width: 520px; }
+  .chapter .rail { width: 3px; border-radius: 3px; background: var(--line); align-self: stretch; transition: background .4s ease; }
+  .chapter.active .rail { background: var(--primary); }
+  .tryit { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--primary); background: var(--tint); border-radius: 100px; padding: 9px 16px; border: none; min-height: 40px; }
+
+  /* ---------- phone ---------- */
+  .ph-frame { width: 338px; background: var(--frame); border-radius: 46px; padding: 9px; box-shadow: 0 50px 90px -40px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.04) inset; position: relative; }
+  .ph-screen { background: var(--screen); border-radius: 38px; height: 700px; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+  .ph-status { position: absolute; top: 0; left: 0; right: 0; height: 44px; padding: 0 26px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; z-index: 5; }
+  .ph-body { flex: 1; display: flex; flex-direction: column; padding: 52px 20px 22px; gap: 12px; min-height: 0; animation: phIn .45s cubic-bezier(.2,.7,.2,1); }
+  @keyframes phIn { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+  .ph-h { margin: 0; font-size: 23px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; line-height: 1.2; }
+  .ph-sub { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+  .ph-meta { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .ph-label { margin: 4px 0 0; font-size: 13px; font-weight: 700; color: var(--ink2); }
+  .ph-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
+  .ph-card.tint { background: var(--tint); }
+  .ph-row { display: flex; gap: 12px; align-items: center; }
+  .ph-ico { width: 40px; height: 40px; border-radius: 12px; background: var(--tint); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ph-t { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+  .ph-s { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .ph-btn { width: 100%; min-height: 50px; border: none; border-radius: 14px; background: var(--primary); color: var(--onPrimary); font-weight: 800; font-size: 15px; }
+  .ph-btn:hover { background: var(--primaryHover); }
+  .ph-btn2 { width: 100%; min-height: 48px; border: 1px solid var(--line2); border-radius: 14px; background: transparent; color: var(--ink2); font-weight: 700; font-size: 14px; }
+  .ph-link { min-height: 44px; border: none; background: none; color: var(--primary); font-weight: 700; font-size: 14px; padding: 0 2px; }
+  .ph-chip { min-height: 44px; padding: 0 15px; border-radius: 100px; border: 1px solid var(--line2); background: transparent; color: var(--ink2); font-size: 13.5px; font-weight: 600; }
+  .ph-chip.on { background: var(--primary); border-color: var(--primary); color: var(--onPrimary); font-weight: 800; }
+  .ph-opt { width: 100%; text-align: left; border: 1px solid var(--line2); background: transparent; border-radius: 16px; padding: 12px; display: flex; gap: 12px; align-items: center; color: var(--ink); }
+  .ph-opt.on { border-color: var(--primary); background: var(--tint); }
+  .ph-bar { height: 8px; border-radius: 100px; background: var(--line); overflow: hidden; }
+  .ph-bar > div { height: 100%; border-radius: 100px; background: var(--progress); transition: width .5s ease; }
+  .ph-tabbar { display: flex; justify-content: space-around; border-top: 1px solid var(--line); padding: 10px 12px 22px; background: var(--screen); }
+  .ph-tab { min-width: 56px; min-height: 44px; border: none; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); font-size: 11.5px; font-weight: 600; }
+  .ph-tab.on { color: var(--primary); font-weight: 800; }
+  .ph-sheet-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.45); z-index: 8; display: flex; align-items: flex-end; animation: fade .25s ease; }
+  .ph-sheet { width: 100%; background: var(--surface); border-radius: 26px 26px 38px 38px; padding: 18px 20px 26px; animation: up .35s cubic-bezier(.2,.7,.2,1); }
+  @keyframes up { from { transform: translateY(100%); } to { transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  .seg-dots { display: flex; gap: 5px; }
+  .seg-dots > div { flex: 1; height: 5px; border-radius: 100px; background: var(--line); transition: background .3s ease; }
+  .seg-dots > div.on { background: var(--primary); }
+  .ring { width: 176px; height: 176px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; align-self: center; position: relative; }
+  .ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .ring circle { transition: stroke-dashoffset 1s linear; }
+
+  /* ---------- misc ---------- */
+  .glow { position: absolute; border-radius: 50%; filter: blur(60px); background: var(--glow); pointer-events: none; }
+  .day { aspect-ratio: 1; border-radius: 12px; border: 1px dashed var(--bandLine); display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 700; color: var(--bandMuted); transition: all .35s ease; }
+  .day.clinic { background: var(--bandAccent); border: 1px solid var(--bandAccent); color: #0B4A42; }
+  .day.app { background: var(--bandCard); border: 1px solid #2FBF9B; color: var(--bandAccent); }
+  .quote-dot { width: 44px; height: 44px; border: none; background: none; display: inline-flex; align-items: center; justify-content: center; }
+  .quote-dot span { width: 10px; height: 10px; border-radius: 50%; background: var(--line2); transition: all .3s ease; }
+  .quote-dot.on span { width: 26px; border-radius: 100px; background: var(--primary); }
+  .marquee { display: flex; gap: 14px; width: max-content; animation: marq 40s linear infinite; }
+  @keyframes marq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .float { animation: float 6s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  input[type=range] { width: 100%; accent-color: var(--primary); height: 32px; }
+
+  .pf.calm *, .pf.calm *::before, .pf.calm *::after { animation: none !important; transition: none !important; }
+  @media (prefers-reduced-motion: reduce) { .pf *, .pf *::before, .pf *::after { animation: none !important; transition: none !important; } }
+
+  /* ---------- web app shell ---------- */
+  .shell { min-height: 100vh; min-height: 100dvh; display: grid; align-items: center; justify-items: center; position: relative; overflow: hidden; }
+  .aurora { position: absolute; inset: -20%; pointer-events: none; filter: blur(70px); opacity: .9; }
+  .aurora span { position: absolute; border-radius: 50%; animation: drift 18s ease-in-out infinite alternate; }
+  @keyframes drift { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(8%, -6%) scale(1.15); } }
+  .ph-screen { height: min(700px, calc(100dvh - 48px)); }
+  .ph-frame.bare { width: 100%; padding: 0; border-radius: 0; box-shadow: none; background: var(--screen); }
+  .ph-frame.bare .ph-screen { border-radius: 0; height: 100vh; height: 100dvh; }
+  .ph-frame.bare .ph-status { display: none; }
+  .ph-frame.bare .ph-body { padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+  .ph-frame.bare .ph-tabbar { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+  .ph-frame.bare .home-ind { display: none; }
+  .ph-input { width: 100%; min-height: 52px; border-radius: 14px; border: 1.5px solid var(--line2); background: var(--surface); color: var(--ink); padding: 0 16px; font-size: 16px; font-family: 'Manrope', sans-serif; }
+  .ph-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px var(--tint); }
+  .ph-input.err { border-color: var(--caution); }
+  .side-tip { display: flex; gap: 12px; align-items: flex-start; }
+  .side-tip b { width: 28px; height: 28px; border-radius: 9px; background: var(--tint); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+  .jump { min-height: 36px; padding: 0 12px; border-radius: 100px; border: 1px solid var(--line2); background: var(--surface); color: var(--ink2); font-size: 12.5px; font-weight: 700; }
+  .img { position: relative; overflow: hidden; background: var(--tint); }
+  .img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .img .shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(4,14,11,.55)); }
+  .ph-thumb { width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; }
+  .jump.on { background: var(--primary); border-color: var(--primary); color: var(--onPrimary); }
+</style>
+</helmet>
+
+<div class="pf {{ rootCls }}">
+  <div class="shell" style="grid-template-columns:{{ shellCols }}; gap:{{ shellGap }}; padding:{{ shellPad }};">
+    <div class="aurora" aria-hidden="true" style="display:{{ auroraDisplay }};">
+      <span style="width:46vw; height:46vw; left:-6%; top:-4%; background:radial-gradient(circle, var(--primary), transparent 65%); opacity:.35;"></span>
+      <span style="width:38vw; height:38vw; right:-4%; bottom:-8%; background:radial-gradient(circle, var(--lime), transparent 65%); opacity:.28; animation-delay:-6s;"></span>
+      <span style="width:30vw; height:30vw; right:28%; top:10%; background:radial-gradient(circle, #5AD6B6, transparent 65%); opacity:.2; animation-delay:-11s;"></span>
+    </div>
+
+    <sc-if value="{{ showSide }}" hint-placeholder-val="{{ true }}">
+      <aside style="position:relative; max-width:380px; justify-self:end; display:flex; flex-direction:column; gap:22px;">
+        <a href="./index.html" style="display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:700;">← Back to website</a>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <svg width="40" height="36" viewBox="4 6 98 88" fill="none" aria-hidden="true"><defs><linearGradient id="pfMarkSide" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--logoA)"/><stop offset="1" style="stop-color:var(--logoB)"/></linearGradient></defs><g transform="skewX(-12) translate(14 0)"><path d="M14 12 H62 A26 26 0 0 1 62 64 H44 V50 H62 A12 12 0 0 0 62 26 H28 V90 H14 Z" fill="url(#pfMarkSide)"/><path d="M34 32 H58 L50 44 H34 Z" fill="url(#pfMarkSide)"/></g></svg>
+          <span style="font-weight:800; font-size:20px; letter-spacing:.06em; color:var(--heading);">PHYSIOFIT <span style="font-weight:600; letter-spacing:0; color:var(--primary);">Tracker</span></span>
+        </div>
+        <h1 style="margin:0; font-size:40px; line-height:1.05; font-weight:800; letter-spacing:-0.03em; color:var(--heading);">The whole app, live in your browser.</h1>
+        <p style="margin:0; font-size:16px; line-height:1.6; color:var(--muted);">Set up a plan, run a guided 10-minute session, press “Too hard”, log how you feel and see your progress. Open this page on your phone and it runs full-screen.</p>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="side-tip"><b>1</b><span style="font-size:14.5px; line-height:1.5; color:var(--ink2);">Sign in with any email and tap through setup.</span></div>
+          <div class="side-tip"><b>2</b><span style="font-size:14.5px; line-height:1.5; color:var(--ink2);">Mid-session, try <strong>Too hard</strong> or <strong>✕ Leave</strong>.</span></div>
+          <div class="side-tip"><b>3</b><span style="font-size:14.5px; line-height:1.5; color:var(--ink2);">Open <strong>You</strong> to switch theme, text size and motion.</span></div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn-ghost" onClick="{{ toggleTheme }}" style="min-height:44px;">{{ themeBtn }}</button>
+          <button type="button" class="btn-ghost" onClick="{{ restartAll }}" style="min-height:44px;">↺ Restart demo</button>
+        </div>
+      </aside>
+    </sc-if>
+
+    <main style="position:relative; justify-self:{{ phoneJustify }}; width:{{ mainWidth }};">
+      <div class="ph-frame {{ deviceCls }}">
+        <div class="ph-screen" aria-live="polite" aria-label="{{ screenAria }}">
+
+              <!-- 00 SIGN IN (web demo) -->
+              <sc-if value="{{ sc.signin }}" hint-placeholder-val="{{ true }}">
+                <div class="ph-body" style="justify-content:space-between; gap:18px;">
+                  <div style="display:flex; align-items:center; gap:10px; margin-top:8px;">
+                    <svg width="30" height="27" viewBox="4 6 98 88" fill="none" aria-hidden="true"><defs><linearGradient id="pfMarkIn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--logoA)"/><stop offset="1" style="stop-color:var(--logoB)"/></linearGradient></defs><g transform="skewX(-12) translate(14 0)"><path d="M14 12 H62 A26 26 0 0 1 62 64 H44 V50 H62 A12 12 0 0 0 62 26 H28 V90 H14 Z" fill="url(#pfMarkIn)"/><path d="M34 32 H58 L50 44 H34 Z" fill="url(#pfMarkIn)"/></g></svg>
+                    <span style="font-weight:800; font-size:16px; letter-spacing:.08em; color:var(--heading);">PHYSIOFIT</span>
+                  </div>
+                  <div class="img" style="height:150px; border-radius:22px; flex-shrink:0;"><img src="./img/pf-photo-1758599879090-afdd08ef9974.jpg" alt="A person practising gentle exercise in a living room"/></div>
+                  <div style="display:flex; flex-direction:column; gap:12px;">
+                    <span style="align-self:flex-start; padding:6px 12px; border-radius:100px; background:var(--tint); color:var(--primary); font-size:12px; font-weight:800;">Web demo · no download</span>
+                    <h1 class="ph-h" style="font-size:25px;">Try the full app, right here.</h1>
+                    <p class="ph-sub" style="font-size:14.5px;">Enter your email to start your trial. We use it only to greet you inside the demo.</p>
+                    <label for="pf-email" class="ph-label" style="margin-top:6px;">Email address</label>
+                    <input id="pf-email" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" class="ph-input {{ emailCls }}" value="{{ email }}" onChange="{{ setEmail }}" onKeyDown="{{ emailKey }}" aria-invalid="{{ emailInvalid }}" aria-describedby="pf-email-msg"/>
+                    <p id="pf-email-msg" role="status" style="margin:-4px 0 0; min-height:18px; font-size:12.5px; font-weight:600; color:{{ emailMsgInk }};">{{ emailMsg }}</p>
+                    <button type="button" class="ph-btn" onClick="{{ submitEmail }}">Start my trial</button>
+                    <button type="button" class="ph-link" onClick="{{ guest }}">Continue as a guest</button>
+                  </div>
+                  <p style="margin:0; font-size:11.5px; line-height:1.5; color:var(--muted);">Demo only — your email never leaves this page and isn't stored. Not a medical device.</p>
+                </div>
+              </sc-if>
+
+              <div class="ph-status" aria-hidden="true">
+                <span style="font-size:13px; font-weight:700; color:{{ statusInk }};">9:41</span>
+                <div style="display:flex; align-items:center; gap:6px; color:{{ statusInk }};">
+                  <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7.5" width="3" height="3.5" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+                  <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 4.2a10 10 0 0 1 14 0"/><path d="M3.6 7a6.3 6.3 0 0 1 8.8 0"/><circle cx="8" cy="10" r="0.9" fill="currentColor" stroke="none"/></svg>
+                  <svg width="24" height="11" viewBox="0 0 26 12" fill="none"><rect x="0.6" y="0.6" width="21" height="10.8" rx="3" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14" height="7.6" rx="1.8" fill="currentColor"/></svg>
+                </div>
+              </div>
+
+              <!-- 01 SPLASH -->
+              <sc-if value="{{ sc.splash }}" hint-placeholder-val="{{ false }}">
+                <button type="button" onClick="{{ go.welcome }}" aria-label="Open the app" style="flex:1; border:none; background:var(--splash); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; color:#fff;">
+                  <span style="width:104px; height:104px; border-radius:28px; background:rgba(255,255,255,.06); display:flex; align-items:center; justify-content:center;">
+                    <svg width="66" height="60" viewBox="4 6 98 88" fill="none" aria-hidden="true"><defs><linearGradient id="pfMarkSplash" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D6E85A"/><stop offset="1" stop-color="#5AD6B6"/></linearGradient></defs><g transform="skewX(-12) translate(14 0)"><path d="M14 12 H62 A26 26 0 0 1 62 64 H44 V50 H62 A12 12 0 0 0 62 26 H28 V90 H14 Z" fill="url(#pfMarkSplash)"/><path d="M34 32 H58 L50 44 H34 Z" fill="url(#pfMarkSplash)"/></g></svg>
+                  </span>
+                  <span style="font-size:22px; font-weight:800; letter-spacing:0.08em;">PHYSIOFIT</span>
+                  <span style="font-size:13px; color:#C7DBD4;">Move at your pace.</span>
+                </button>
+              </sc-if>
+
+              <!-- 02 WELCOME -->
+              <sc-if value="{{ sc.welcome }}" hint-placeholder-val="{{ false }}">
+                <div class="ph-body" style="justify-content:space-between;">
+                  <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:22px;">
+                    <div class="img" style="height:260px; border-radius:24px;"><img src="./img/pf-photo-1758599879178-e5be0375dee9.jpg" alt="Gentle stretching at home"/></div>
+                    <div>
+                      <h2 class="ph-h" style="font-size:26px; margin-bottom:10px;">Small sessions.<br/>Real progress.</h2>
+                      <p class="ph-sub" style="font-size:14.5px;">Short guided routines you can keep up with, built around how you feel today.</p>
+                    </div>
+                    <div style="display:flex; gap:6px;"><div style="width:22px; height:6px; border-radius:100px; background:var(--primary);"></div><div style="width:6px; height:6px; border-radius:100px; background:var(--line2);"></div><div style="width:6px; height:6px; border-radius:100px; background:var(--line2);"></div></div>
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:6px;">
+                    <button type="button" class="ph-btn" onClick="{{ go.focus }}">Get started</button>
+                    <button type="button" class="ph-link" onClick="{{ go.home }}">I already have an account</button>
+                  </div>
+                </div>
+              </sc-if>
+
+              <!-- 05 FOCUS AREA -->
+              <sc-if value="{{ sc.focus }}" hint-placeholder-val="{{ false }}">
+                <div class="ph-body">
+                  <button type="button" class="ph-link" onClick="{{ go.welcome }}" style="align-self:flex-start;">← Back · Step 3 of 6</button>
+                  <h2 class="ph-h">Where would you like to focus?</h2>
+                  <p class="ph-sub">Choose one or more. Change it anytime.</p>
+                  <div class="ph-card" style="display:flex; justify-content:center; padding:10px;">
+                    <svg width="78" height="146" viewBox="0 0 60 120" fill="none" aria-hidden="true">
+                      <circle cx="30" cy="10" r="7" fill="{{ bodyFill.Neck }}"/>
+                      <rect x="21" y="19" width="18" height="34" rx="8" fill="{{ bodyFill.Back }}"/>
+                      <rect x="10" y="22" width="9" height="28" rx="4.5" fill="{{ bodyFill.Shoulder }}"/>
+                      <rect x="41" y="22" width="9" height="28" rx="4.5" fill="{{ bodyFill.Shoulder }}"/>
+                      <rect x="21" y="53" width="18" height="8" rx="4" fill="{{ bodyFill.Hip }}"/>
+                      <rect x="21" y="60" width="8" height="38" rx="4" fill="{{ bodyFill.Knee }}"/>
+                      <rect x="31" y="60" width="8" height="38" rx="4" fill="{{ bodyFill.Knee }}"/>
+                      <rect x="19" y="98" width="10" height="8" rx="4" fill="{{ bodyFill.Ankle }}"/>
+                      <rect x="31" y="98" width="10" height="8" rx="4" fill="{{ bodyFill.Ankle }}"/>
+                    </svg>
+                  </div>
+                  <div style="display:flex; flex-wrap:wrap; gap:7px;">
+                    <sc-for list="{{ focusChips }}" as="f" hint-placeholder-count="7">
+                      <button type="button" class="ph-chip {{ f.cls }}" aria-pressed="{{ f.on }}" onClick="{{ f.toggle }}">{{ f.label }}</button>
+                    </sc-for>
+                  </div>
+                  <button type="button" class="ph-btn" onClick="{{ go.goal }}" style="margin-top:auto;">Continue</button>
+                </div>
+              </sc-if>
+
+              <!-- 06 GOAL -->
+              <sc-if value="{{ sc.goal }}" hint-placeholder-val="{{ false }}">
+                <div class="ph-body">
+                  <button type="button" class="ph-link" onClick="{{ go.focus }}" style="align-self:flex-start;">← Back · Step 4 of 6</button>
+                  <h2 class="ph-h">What are you working toward?</h2>
+                  <p class="ph-sub">Goal-based routines, not medical prescriptions.</p>
+                  <div style="display:flex; flex-direction:column; gap:10px;">
+                    <sc-for list="{{ goalOpts }}" as="g" hint-placeholder-count="4">
+                      <button type="button" class="ph-opt {{ g.cls }}" aria-pressed="{{ g.on }}" onClick="{{ g.pick }}">
+                        <span class="ph-ico" style="background:{{ g.icoBg }};"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="{{ g.icoInk }}" stroke-width="2" aria-hidden="true"><path d="{{ g.path }}"/></svg></span>
+                        <span><span style="display:block; font-size:14.5px; font-weight:700;">{{ g.label }}</span><span style="display:block; margin-top:2px; font-size:12.5px; color:var(--muted);">{{ g.desc }}</span></span>
+                      </button>
+                    </sc-for>
+                  </div>
+                  <button type="button" class="ph-btn" onClick="{{ go.comfort }}" style="margin-top:auto;">Continue</button>
+                </div>
+              </sc-if>
+
+              <!-- 07 COMFORT & PACE -->
+              <sc-if value="{{ sc.comfort }}" hint-placeholder-val="{{ false }}">
+                <div class="ph-body">
+                  <button type="button" class="ph-link" onClick="{{ go.goal }}" style="align-self:flex-start;">← Back · Step 5 of 6</button>
+                  <h2 class="ph-h">Comfort &amp; pace</h2>
+                  <p class="ph-sub">We start gentler than you think you need.</p>
+                  <p class="ph-label">Discomfort level today</p>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <button type="button" class="ph-chip" aria-label="Lower discomfort" onClick="{{ discDown }}" style="width:44px; padding:0;">−</button>
+                    <div style="flex:1;"><div style="display:flex; align-items:baseline; gap:8px;"><span style="font-size:30px; font-weight:800; color:var(--progress);">{{ discomfort }}</span><span style="font-size:12.5px; color:var(--muted);">{{ discWord }}</span></div><div class="ph-bar" style="margin-top:4px;"><div style="width:{{ discPct }};"></div></div></div>
+                    <button type="button" class="ph-chip" aria-label="Raise discomfort" onClick="{{ discUp }}" style="width:44px; padding:0;">+</button>
+                  </div>
+                  <p class="ph-label">Session length</p>
+                  <div style="display:flex; gap:8px;">
+                    <sc-for list="{{ lengthOpts }}" as="l" hint-placeholder-count="3">
+                      <button type="button" class="ph-chip {{ l.cls }}" aria-pressed="{{ l.on }}" onClick="{{ l.pick }}" style="flex:1;">{{ l.label }}</button>
+                    </sc-for>
+                  </div>
+                  <button type="button" class="ph-opt" role="switch" aria-checked="{{ aid }}" onClick="{{ toggleAid }}" style="justify-content:space-between;">
+                    <span style="font-size:13.5px; font-weight:600;">I use a chair, wall, or mobility aid</span>
+                    <span style="width:46px; height:27px; border-radius:100px; background:{{ aidTrack }}; padding:3px; display:flex; justify-content:{{ aidJustify }}; flex-shrink:0; transition:all .2s;"><span style="width:21px; height:21px; border-radius:50%; background:#FFFFFF;"></span></span>
+                  </button>
+                  <button type="button" class="ph-btn" onClick="{{ go.plan }}" style="margin-top:auto;">Create my plan</button>
+                </div>
+              </sc-if>
+
+              <!-- 09 PLAN READY -->
+              <sc-if value="{{ sc.plan }}" hint-placeholder-val="{{ false }}">
+                <div class="ph-body" style="justify-content:space-between;">
+                  <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:18px;">
+                    <div class="img" style="height:170px; border-radius:22px;"><img src="{{ plan.img }}" alt="{{ plan.imgAlt }}"/><div class="shade"></div><span style="position:absolute; left:14px; bottom:14px; width:52px; height:52px; border-radius:16px; background:var(--progress); display:flex; align-items:center; justify-content:center;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.6" aria-hidden="true" style="stroke:var(--screen);"><path d="M20 6L9 17l-5-5"/></svg></span></div>
+                    <div><h2 class="ph-h" style="font-size:26px; margin-bottom:8px;">Your plan is ready</h2><p class="ph-sub" style="font-size:14.5px;">{{ plan.sentence }}</p></div>
+                    <div class="ph-card" style="display:flex; flex-direction:column; gap:12px;">
+                      <div style="display:flex; justify-content:space-between; gap:10px;"><span class="ph-s" style="margin:0; font-size:13px;">Focus</span><span class="ph-t" style="text-align:right;">{{ plan.focusLabel }}</span></div>
+                      <div style="height:1px; background:var(--line);"></div>
+                      <div style="display:flex; justify-content:space-between; gap:10px;"><span class="ph-s" style="margin:0; font-size:13px;">Sessions</span><span class="ph-t">{{ plan.perWeek }}</span></div>
+                      <div style="height:1px; background:var(--line);"></div>
+                      <div style="display:flex; justify-content:space-between; gap:10px;"><span class="ph-s" style="margin:0; font-size:13px;">Starting level</span><span class="ph-t" style="text-align:right;">{{ plan.level }}</span></div>
+                    </div>
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:4px;">
+                    <button type="button" class="ph-btn" onClick="{{ go.home }}">Go to today</button>
+                    <button type="button" class="ph-link" onClick="{{ go.focus }}">Adjust my plan</button>
+                  </div>
+                </div>
+              </sc-if>
+
+              <!-- 10 HOME -->
+              <sc-if value="{{ sc.home }}" hint-placeholder-val="{{ true }}">
+                <div class="ph-body" style="gap:13px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div><p class="ph-meta">Wednesday, 20 Sept</p><p style="margin:3px 0 0; font-size:20px; font-weight:800; color:var(--ink);">Good morning, {{ userName }}</p></div>
+                    <div class="img" style="width:42px; height:42px; border-radius:50%;"><img src="./img/pf-avatar.jpg" alt="Your profile photo"/></div>
+                  </div>
+                  <div class="ph-card tint" style="padding:16px; border-radius:20px;">
+                    <p class="ph-meta" style="margin-bottom:8px;">Today's routine</p>
+                    <div style="display:flex; align-items:baseline; gap:6px;"><span style="font-size:32px; font-weight:800; color:var(--ink);">{{ doneToday }}/3</span><span style="font-size:13px; color:var(--muted);">{{ homeStatus }}</span></div>
+                    <div class="ph-bar" role="progressbar" aria-label="Sessions completed today" aria-valuemin="0" aria-valuemax="3" aria-valuenow="{{ doneToday }}" style="margin:10px 0 14px;"><div style="width:{{ donePct }};"></div></div>
+                    <button type="button" class="ph-btn" onClick="{{ go.routine }}" style="min-height:46px; font-size:14px;">Start today's session</button>
+                  </div>
+                  <p class="ph-label">Up next</p>
+                  <button type="button" class="ph-card ph-row" onClick="{{ go.routine }}" style="text-align:left; width:100%;">
+                    <span class="img ph-thumb"><img src="{{ plan.img }}" alt=""/></span>
+                    <span><span class="ph-t" style="display:block;">{{ plan.title }}</span><span class="ph-s" style="display:block;">{{ plan.meta }}</span></span>
+                  </button>
+                  <button type="button" class="ph-card ph-row" onClick="{{ go.log }}" style="text-align:left; width:100%;">
+                    <span class="ph-ico" style="background:var(--warm);"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke:var(--progress);"><path d="M12 8v4l3 3M21 12a9 9 0 1 1-9-9"/></svg></span>
+                    <span><span class="ph-t" style="display:block;">Evening check-in</span><span class="ph-s" style="display:block;">Log how today felt · 6:00 PM</span></span>
+                  </button>
+                </div>
+              </sc-if>
+
+              <!-- 11 ROUTINE DETAIL -->
+              <sc-if value="{{ sc.routine }}" hint-placeholder-val="{{ false }}">
+                <div class="ph-body" style="gap:10px;">
+                  <button type="button" class="ph-link" onClick="{{ go.home }}" style="align-self:flex-start;">← Today</button>
+                  <div class="img" style="height:120px; border-radius:20px; flex-shrink:0;"><img src="{{ plan.img }}" alt="{{ plan.imgAlt }}"/></div>
+                  <h2 class="ph-h">{{ plan.title }}</h2>
+                  <p class="ph-sub">{{ plan.meta }} · Low intensity</p>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;"><span style="padding:6px 11px; border-radius:100px; background:var(--tint); font-size:12px; font-weight:700; color:var(--primary);">{{ plan.tag }}</span><span style="padding:6px 11px; border-radius:100px; background:var(--tint); font-size:12px; font-weight:700; color:var(--primary);">No equipment</span></div>
+                  <div style="display:flex; flex-direction:column; gap:7px; overflow:hidden;">
+                    <sc-for list="{{ plan.moves }}" as="m" hint-placeholder-count="5">
+                      <div class="ph-card ph-row" style="padding:10px 12px;">
+                        <span class="img" style="width:38px; height:38px; border-radius:10px; flex-shrink:0;"><img src="{{ m.thumb }}" alt=""/><span style="position:absolute; right:-1px; bottom:-1px; min-width:17px; height:17px; padding:0 4px; border-radius:6px; background:var(--primary); color:var(--onPrimary); font-size:10.5px; font-weight:800; display:flex; align-items:center; justify-content:center;">{{ m.n }}</span></span>
+                        <span><span class="ph-t" style="display:block;">{{ m.name }}</span><span class="ph-s" style="display:block;">{{ m.dose }}</span></span>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <button type="button" class="ph-btn" onClick="{{ startSession }}" style="margin-top:auto;">Begin session</button>
+                </div>
+              </sc-if>
+
+              <!-- 12 GUIDED SESSION -->
+              <sc-if value="{{ sc.session }}" hint-placeholder-val="{{ false }}">
+                <div class="ph-body" style="gap:14px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <button type="button" class="ph-link" onClick="{{ openLeave }}" aria-label="Leave session" style="color:var(--muted);">✕ Leave</button>
+                    <span style="font-size:13px; font-weight:700; color:var(--muted);">Movement {{ cur.n }} of {{ plan.count }}</span>
+                  </div>
+                  <div class="seg-dots"><sc-for list="{{ segs }}" as="d" hint-placeholder-count="5"><div class="{{ d.cls }}"></div></sc-for></div>
+                  <div class="img" style="height:200px; border-radius:22px; flex-shrink:0;">
+                    <img src="{{ cur.img }}" alt="{{ cur.imgAlt }}"/>
+                    <span style="position:absolute; right:12px; bottom:12px; padding:6px 11px; border-radius:100px; background:rgba(4,14,11,.6); color:#fff; font-size:11.5px; font-weight:800;">▶ Demo</span>
+                    <sc-if value="{{ cur.lighter }}" hint-placeholder-val="{{ false }}">
+                      <span style="position:absolute; top:12px; left:12px; padding:6px 11px; border-radius:100px; background:var(--progress); color:var(--screen); font-size:11.5px; font-weight:800;">Lighter variant</span>
+                    </sc-if>
+                  </div>
+                  <div>
+                    <h2 class="ph-h" style="margin-bottom:6px;">{{ cur.name }}</h2>
+                    <p class="ph-sub">{{ cur.how }}</p>
+                  </div>
+                  <div style="display:flex; gap:10px;">
+                    <div class="ph-card" style="flex:1; text-align:center; padding:12px;"><p style="margin:0; font-size:16px; font-weight:800; color:var(--ink); line-height:1.25;">{{ cur.dose }}</p><p class="ph-s">target</p></div>
+                    <div class="ph-card" style="flex:1; text-align:center; padding:12px;"><p style="margin:0; font-size:18px; font-weight:800; color:var(--ink);">{{ elapsed }}</p><p class="ph-s">of ~{{ length }} min</p></div>
+                  </div>
+                  <sc-if value="{{ cur.lighter }}" hint-placeholder-val="{{ false }}">
+                    <p style="margin:0; font-size:12.5px; line-height:1.5; color:var(--muted);">Swapped in a lighter version. Nothing resets — tomorrow's plan adjusts quietly.</p>
+                  </sc-if>
+                  <div style="margin-top:auto; display:flex; gap:10px;">
+                    <button type="button" class="ph-btn2" onClick="{{ tooHard }}" aria-pressed="{{ cur.lighter }}" style="flex:0 0 112px;">{{ cur.hardLabel }}</button>
+                    <button type="button" class="ph-btn" onClick="{{ nextMove }}">{{ nextLabel }}</button>
+                  </div>
+                </div>
+              </sc-if>
+
+              <!-- 13 REST TIMER -->
+              <sc-if value="{{ sc.rest }}" hint-placeholder-val="{{ false }}">
+                <div class="ph-body" style="align-items:stretch; gap:14px;">
+                  <div class="img" style="height:96px; border-radius:20px; flex-shrink:0;"><img src="./img/pf-photo-1758272421799-f944661c88f4.jpg" alt="A person breathing calmly, seated at home"/><div class="shade"></div><span style="position:absolute; left:14px; bottom:10px; color:#fff; font-size:14px; font-weight:800;">Rest · breathe slowly</span></div>
+                  <div class="ring" style="width:156px; height:156px;" role="timer" aria-live="off" aria-label="{{ restAria }}">
+                    <svg width="156" height="156" viewBox="0 0 176 176" aria-hidden="true"><circle cx="88" cy="88" r="80" fill="none" stroke-width="8" style="stroke:var(--line);"/><circle cx="88" cy="88" r="80" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="502.65" stroke-dashoffset="{{ restOffset }}" style="stroke:var(--progress);"/></svg>
+                    <span style="font-size:44px; font-weight:800; color:var(--ink); position:relative;">{{ restText }}</span>
+                    <span style="font-size:12px; color:var(--muted); position:relative;">until next movement</span>
+                  </div>
+                  <div style="text-align:center;"><p class="ph-meta">Coming up</p><p style="margin:4px 0 0; font-size:18px; font-weight:800; color:var(--ink);">{{ upNext }}</p></div>
+                  <div class="ph-card ph-row" style="align-items:flex-start;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" style="stroke:var(--progress); flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+                    <p style="margin:0; font-size:12.5px; line-height:1.5; color:var(--ink2);">Breathe normally. If the joint feels warm or sharp, end the session and rest.</p>
+                  </div>
+                  <div style="margin-top:auto; display:flex; gap:10px;">
+                    <button type="button" class="ph-btn2" onClick="{{ addRest }}">+30 sec</button>
+                    <button type="button" class="ph-btn" onClick="{{ skipRest }}">Skip rest</button>
+                  </div>
+                </div>
+              </sc-if>
+
+              <!-- 14 EFFORT CHECK -->
+              <sc-if value="{{ sc.effort }}" hint-placeholder-val="{{ false }}">
+                <div class="ph-body">
+                  <p class="ph-meta">Last step</p>
+                  <h2 class="ph-h">How did that feel?</h2>
+                  <p class="ph-sub">Your answer tunes tomorrow's session. There is no wrong one.</p>
+                  <div style="display:flex; flex-direction:column; gap:9px; margin-top:4px;">
+                    <sc-for list="{{ effortOpts }}" as="e" hint-placeholder-count="4">
+                      <button type="button" class="ph-opt {{ e.cls }}" aria-pressed="{{ e.on }}" onClick="{{ e.pick }}">
+                        <span style="display:flex; gap:3px; align-items:flex-end; width:40px; height:24px; flex-shrink:0;">
+                          <span style="width:7px; height:7px; border-radius:2px; background:{{ e.b1 }};"></span><span style="width:7px; height:12px; border-radius:2px; background:{{ e.b2 }};"></span><span style="width:7px; height:17px; border-radius:2px; background:{{ e.b3 }};"></span><span style="width:7px; height:22px; border-radius:2px; background:{{ e.b4 }};"></span>
+                        </span>
+                        <span><span style="display:block; font-size:14.5px; font-weight:700;">{{ e.label }}</span><span style="display:block; margin-top:2px; font-size:12.5px; color:var(--muted);">{{ e.desc }}</span></span>
+                      </button>
+                    </sc-for>
+                  </div>
+                  <button type="button" class="ph-btn" onClick="{{ finishSession }}" style="margin-top:auto;">Finish session</button>
+                </div>
+              </sc-if>
+
+              <!-- 15 COMPLETE -->
+              <sc-if value="{{ sc.complete }}" hint-placeholder-val="{{ false }}">
+                <div class="ph-body" style="justify-content:space-between;">
+                  <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:18px;">
+                    <div class="img" style="height:190px; border-radius:22px;"><img src="./img/pf-photo-1758273706261-bf264d3dbc38.jpg" alt="A person relaxing on the sofa after a session"/><div class="shade"></div><span style="position:absolute; left:14px; bottom:14px; width:52px; height:52px; border-radius:50%; background:var(--progress); display:flex; align-items:center; justify-content:center;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.6" aria-hidden="true" style="stroke:var(--screen);"><path d="M20 6L9 17l-5-5"/></svg></span></div>
+                    <div><h2 class="ph-h" style="font-size:27px; margin-bottom:8px;">Session done.</h2><p class="ph-sub" style="font-size:14.5px;">{{ completeLine }}</p></div>
+                    <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;">
+                      <div class="ph-card" style="padding:12px;"><p style="margin:0; font-size:19px; font-weight:800; color:var(--ink);">{{ plan.count }}</p><p class="ph-s">movements</p></div>
+                      <div class="ph-card" style="padding:12px;"><p style="margin:0; font-size:19px; font-weight:800; color:var(--ink);">{{ length }}m</p><p class="ph-s">moving</p></div>
+                      <div class="ph-card" style="padding:12px;"><p style="margin:0; font-size:19px; font-weight:800; color:var(--progress);">{{ streak }}</p><p class="ph-s">day streak</p></div>
+                    </div>
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:6px;">
+                    <button type="button" class="ph-btn" onClick="{{ go.progress }}">See my progress</button>
+                    <button type="button" class="ph-link" onClick="{{ go.home }}">Back to home</button>
+                  </div>
+                </div>
+              </sc-if>
+
+              <!-- 16 PROGRESS -->
+              <sc-if value="{{ sc.progress }}" hint-placeholder-val="{{ false }}">
+                <div class="ph-body" style="gap:12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center;"><h2 class="ph-h">Progress</h2><span style="font-size:13px; font-weight:700; color:var(--primary);">This month</span></div>
+                  <div class="ph-card tint" style="padding:16px; border-radius:20px;">
+                    <p class="ph-meta">Sessions completed</p>
+                    <div style="display:flex; align-items:baseline; gap:8px;"><span style="font-size:34px; font-weight:800; color:var(--ink);">{{ monthDone }}</span><span style="font-size:13px; color:var(--primary); font-weight:700;">of 20 planned</span></div>
+                    <div style="display:flex; gap:5px; align-items:flex-end; height:70px; margin-top:12px;">
+                      <sc-for list="{{ weekBars }}" as="b" hint-placeholder-count="7"><div style="flex:1; height:{{ b.h }}; background:{{ b.c }}; border-radius:5px; transition:height .6s ease;"></div></sc-for>
+                    </div>
+                  </div>
+                  <div style="display:flex; gap:10px;">
+                    <div class="ph-card" style="flex:1;"><p style="margin:0; font-size:19px; font-weight:800; color:var(--ink);">{{ streak }} days</p><p class="ph-s">current streak</p></div>
+                    <div class="ph-card" style="flex:1;"><p style="margin:0; font-size:19px; font-weight:800; color:var(--ink);">2h 18m</p><p class="ph-s">total movement</p></div>
+                  </div>
+                  <div class="ph-card">
+                    <p class="ph-t" style="margin-bottom:6px;">{{ plan.focusShort }} comfort trend</p>
+                    <svg viewBox="0 0 200 56" style="width:100%; height:56px;" fill="none" aria-hidden="true"><polyline points="0,42 33,38 66,33 100,28 133,22 166,18 200,13" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--progress);"/></svg>
+                    <p class="ph-s">Self-reported comfort, last 6 weeks</p>
+                  </div>
+                  <button type="button" class="ph-btn2" onClick="{{ go.summary }}">Weekly summary for your physio →</button>
+                </div>
+              </sc-if>
+
+              <!-- 17 WEEKLY SUMMARY -->
+              <sc-if value="{{ sc.summary }}" hint-placeholder-val="{{ false }}">
+                <div class="ph-body" style="gap:11px;">
+                  <button type="button" class="ph-link" onClick="{{ go.progress }}" style="align-self:flex-start;">← Progress</button>
+                  <p class="ph-meta">Week of 14 – 20 Sept</p>
+                  <h2 class="ph-h">Weekly summary</h2>
+                  <div class="ph-card ph-row" style="padding:10px;"><span class="img" style="width:54px; height:54px; border-radius:14px; flex-shrink:0;"><img src="./img/pf-photo-1645005513709-77336f075dc8.jpg" alt="Your physiotherapist"/></span><span><span class="ph-t" style="display:block;">For your physiotherapist</span><span class="ph-s" style="display:block;">Readable in a minute.</span></span></div>
+                  <div class="ph-card" style="display:flex; flex-direction:column; gap:10px;">
+                    <div style="display:flex; justify-content:space-between;"><span class="ph-s" style="margin:0; font-size:13px;">Sessions</span><span class="ph-t">5 of 5 planned</span></div>
+                    <div style="height:1px; background:var(--line);"></div>
+                    <div style="display:flex; justify-content:space-between;"><span class="ph-s" style="margin:0; font-size:13px;">Discomfort</span><span class="ph-t">4 → 2 average</span></div>
+                    <div style="height:1px; background:var(--line);"></div>
+                    <div style="display:flex; justify-content:space-between; gap:10px;"><span class="ph-s" style="margin:0; font-size:13px;">“Too hard” used</span><span class="ph-t" style="text-align:right;">2× · supported squat</span></div>
+                  </div>
+                  <div class="ph-card tint"><p class="ph-t" style="margin-bottom:4px;">Note from {{ userName }}</p><p class="ph-s" style="font-size:12.5px; line-height:1.5;">Stairs felt easier on Friday. Some stiffness first thing in the morning.</p></div>
+                  <p style="margin:0; font-size:12px; line-height:1.5; color:var(--muted);">Shared only when you choose. Not a diagnosis.</p>
+                  <button type="button" class="ph-btn" onClick="{{ toggleShare }}" style="margin-top:auto;">{{ shareLabel }}</button>
+                </div>
+              </sc-if>
+
+              <!-- 18 SYMPTOM LOG -->
+              <sc-if value="{{ sc.log }}" hint-placeholder-val="{{ false }}">
+                <div class="ph-body" style="gap:12px;">
+                  <div class="img" style="height:96px; border-radius:20px; flex-shrink:0;"><img src="./img/pf-photo-1617952986600-802f965dcdbc.jpg" alt="Hands gently massaging a leg on a towel"/></div>
+                  <h2 class="ph-h">How does your {{ plan.focusShortLower }} feel?</h2>
+                  <p class="ph-sub">Logging pain adjusts your plan. It never breaks a streak.</p>
+                  <div class="ph-card" style="display:flex; align-items:center; gap:10px;">
+                    <button type="button" class="ph-chip" aria-label="Less discomfort" onClick="{{ logDown }}" style="width:44px; padding:0;">−</button>
+                    <div style="flex:1; text-align:center;"><p style="margin:0; font-size:34px; font-weight:800; color:var(--ink);">{{ logLevel }}<span style="font-size:15px; color:var(--muted);">/10</span></p><p class="ph-s">{{ logWord }}</p></div>
+                    <button type="button" class="ph-chip" aria-label="More discomfort" onClick="{{ logUp }}" style="width:44px; padding:0;">+</button>
+                  </div>
+                  <p class="ph-label">Anything else?</p>
+                  <div style="display:flex; flex-wrap:wrap; gap:7px;">
+                    <sc-for list="{{ logTags }}" as="t" hint-placeholder-count="5">
+                      <button type="button" class="ph-chip {{ t.cls }}" aria-pressed="{{ t.on }}" onClick="{{ t.toggle }}">{{ t.label }}</button>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ logSaved }}" hint-placeholder-val="{{ false }}">
+                    <div class="ph-card tint" role="status"><p class="ph-t">Saved to today.</p><p class="ph-s">{{ logAdvice }}</p></div>
+                  </sc-if>
+                  <button type="button" class="ph-btn" onClick="{{ saveLog }}" style="margin-top:auto;">Save entry</button>
+                </div>
+              </sc-if>
+
+              <!-- 19 YOU / SETTINGS -->
+              <sc-if value="{{ sc.you }}" hint-placeholder-val="{{ false }}">
+                <div class="ph-body" style="gap:10px;">
+                  <div class="ph-card ph-row" style="padding:12px;"><span class="img" style="width:56px; height:56px; border-radius:50%; flex-shrink:0;"><img src="./img/pf-avatar.jpg" alt="Your profile photo"/></span><span style="min-width:0;"><span style="display:block; font-size:18px; font-weight:800; color:var(--ink);">{{ userName }}</span><span class="ph-s" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ emailShown }}</span></span></div>
+                  <sc-for list="{{ settings }}" as="st" hint-placeholder-count="3">
+                    <button type="button" class="ph-opt" role="switch" aria-checked="{{ st.on }}" onClick="{{ st.toggle }}" style="justify-content:space-between;">
+                      <span><span style="display:block; font-size:14px; font-weight:700;">{{ st.label }}</span><span style="display:block; margin-top:2px; font-size:12px; color:var(--muted);">{{ st.desc }}</span></span>
+                      <span style="width:46px; height:27px; border-radius:100px; background:{{ st.track }}; padding:3px; display:flex; justify-content:{{ st.justify }}; flex-shrink:0;"><span style="width:21px; height:21px; border-radius:50%; background:#FFFFFF;"></span></span>
+                    </button>
+                  </sc-for>
+                  <div class="ph-card" style="display:flex; flex-direction:column; gap:10px; margin-top:4px;">
+                    <div style="display:flex; justify-content:space-between;"><span class="ph-t">Reminders</span><span class="ph-s" style="margin:0;">7:30 AM · weekdays</span></div>
+                    <div style="height:1px; background:var(--line);"></div>
+                    <div style="display:flex; justify-content:space-between;"><span class="ph-t">Privacy &amp; data</span><span class="ph-s" style="margin:0;">On device</span></div>
+                    <div style="height:1px; background:var(--line);"></div>
+                    <div style="display:flex; justify-content:space-between;"><span class="ph-t">Help &amp; support</span><span class="ph-s" style="margin:0;">→</span></div>
+                  </div>
+                </div>
+              </sc-if>
+
+              <!-- tab bar -->
+              <sc-if value="{{ showTabs }}" hint-placeholder-val="{{ true }}">
+                <div class="ph-tabbar" role="tablist" aria-label="App sections">
+                  <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="4">
+                    <button type="button" role="tab" aria-selected="{{ tb.on }}" class="ph-tab {{ tb.cls }}" onClick="{{ tb.go }}">
+                      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="{{ tb.path }}"/></svg>{{ tb.label }}
+                    </button>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <!-- leave-session sheet -->
+              <sc-if value="{{ leaveOpen }}" hint-placeholder-val="{{ false }}">
+                <div class="ph-sheet-scrim">
+                  <div class="ph-sheet" role="dialog" aria-modal="true" aria-label="Leave this session?">
+                    <div style="width:40px; height:4px; border-radius:100px; background:var(--line2); margin:0 auto 14px;"></div>
+                    <h3 style="margin:0 0 6px; font-size:20px; font-weight:800; color:var(--ink);">Leave this session?</h3>
+                    <p class="ph-sub" style="margin-bottom:14px;">You've done {{ moveIdx }} of {{ plan.count }} movements. We'll save what you finished either way.</p>
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                      <button type="button" class="ph-btn" onClick="{{ closeLeave }}">Keep going</button>
+                      <button type="button" class="ph-btn2" onClick="{{ saveEarly }}">Save and finish early</button>
+                      <button type="button" class="ph-link" onClick="{{ discard }}" style="color:var(--caution);">Discard this session</button>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+
+          <div class="home-ind" aria-hidden="true" style="position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:118px; height:5px; border-radius:100px; background:var(--homeInd); z-index:9;"></div>
+        </div>
+      </div>
+    </main>
+
+    <sc-if value="{{ showSide }}" hint-placeholder-val="{{ true }}">
+      <aside style="position:relative; max-width:300px; justify-self:start; display:flex; flex-direction:column; gap:14px;">
+        <p style="margin:0; font-size:12.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--primary);">You're on</p>
+        <p style="margin:0; font-size:22px; font-weight:800; color:var(--heading);">{{ screenName }}</p>
+        <p style="margin:6px 0 0; font-size:13px; font-weight:700; color:var(--muted);">Jump to</p>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <sc-for list="{{ jumps }}" as="j" hint-placeholder-count="8">
+            <button type="button" class="jump {{ j.cls }}" aria-pressed="{{ j.on }}" onClick="{{ j.go }}">{{ j.label }}</button>
+          </sc-for>
+        </div>
+        <p style="margin:10px 0 0; font-size:12px; line-height:1.5; color:var(--muted);">Concept project. Goal-based wellness routines, not medical advice.</p>
+      </aside>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    theme: 'light', largeText: false, calm: false,
+    isMobile: typeof window !== 'undefined' ? window.innerWidth < 1100 : false, bare: typeof window !== 'undefined' ? window.innerWidth < 560 : false,
+    mobileMenuOpen: false, faqOpenIndex: 0,
+    screen: 'signin', chapter: 1, email: '', emailErr: '', userName: 'Asha', splashSecs: 0,
+    focus: ['Knee'], goal: 'recovery', discomfort: 3, length: 10, aid: true, days: [1,1,1,1,1,0,0],
+    moveIdx: 0, lighter: {}, restLeft: 30, restTotal: 30, leaveOpen: false, effort: 1, doneToday: 0, extraDone: 0,
+    logLevel: 3, logTagsOn: [], logSaved: false, shared: false, sessionSecs: 0,
+    withApp: false, quote: 0, count: 0, featFilter: 'All', showBefore: false, armed: false
+  };
+
+  componentDidMount() {
+    this._onResize = () => this.setState({ isMobile: window.innerWidth < 1100, bare: window.innerWidth < 560 });
+    window.addEventListener('resize', this._onResize);
+    this._tick = setInterval(() => this.tick(), 1000);
+    this._quoteT = setInterval(() => { if (!this.lowMotion()) this.setState(s => ({ quote: (s.quote + 1) % 3 })); }, 6000);
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener('resize', this._onResize);
+    clearInterval(this._tick); clearInterval(this._quoteT); clearTimeout(this._obsT);
+    [this._io, this._ch, this._rs].forEach(o => o && o.disconnect());
+    if (this._raf) cancelAnimationFrame(this._raf);
+  }
+
+  lowMotion() {
+    if (this.state.calm) return true;
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+
+  observe() {
+    const chapters = document.querySelectorAll('[data-chapter]');
+    if (!chapters.length && this._tries++ < 25) { this._obsT = setTimeout(() => this.observe(), 200); return; }
+    if (typeof IntersectionObserver === 'undefined') { this.setState({ count: 1 }); return; }
+    const scrollable = document.documentElement.scrollHeight > window.innerHeight + 200;
+    if (scrollable && !this.lowMotion()) this.setState({ armed: true });
+    this._io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); this._io.unobserve(e.target); } }), { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => this._io.observe(el));
+    this._ch = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { const i = +e.target.getAttribute('data-chapter'); if (i !== this.state.chapter) this.goChapter(i); }
+    }), { rootMargin: '-42% 0px -42% 0px' });
+    chapters.forEach(el => this._ch.observe(el));
+    const r = document.getElementById('research');
+    if (r) { this._rs = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { this._rs.disconnect(); this.countUp(); } }, { threshold: 0.25 }); this._rs.observe(r); }
+    else this.setState({ count: 1 });
+  }
+
+  countUp() {
+    if (this.lowMotion()) { this.setState({ count: 1 }); return; }
+    const t0 = performance.now();
+    const step = (t) => { const k = Math.min(1, (t - t0) / 1400); this.setState({ count: 1 - Math.pow(1 - k, 3) }); if (k < 1) this._raf = requestAnimationFrame(step); };
+    this._raf = requestAnimationFrame(step);
+  }
+
+  tick() {
+    const s = this.state;
+    if (s.screen === 'splash') { if (s.splashSecs >= 2) this.setState({ screen: 'welcome', splashSecs: 0 }); else this.setState({ splashSecs: s.splashSecs + 1 }); }
+    if (s.screen === 'session' && !s.leaveOpen) this.setState({ sessionSecs: s.sessionSecs + 1 });
+    if (s.screen === 'rest' && !s.leaveOpen) {
+      if (s.restLeft <= 1) this.afterRest(); else this.setState({ restLeft: s.restLeft - 1 });
+    }
+  }
+
+  goChapter(i) {
+    const map = ['focus', 'focus', 'session', 'session', 'rest', 'progress', 'summary'];
+    const patch = { chapter: i, screen: map[i], leaveOpen: false };
+    if (i === 2) { patch.moveIdx = 0; patch.lighter = {}; patch.sessionSecs = 0; }
+    if (i === 3) { patch.lighter = Object.assign({}, this.state.lighter, { [this.state.moveIdx]: true }); }
+    if (i === 4) { patch.restLeft = 30; patch.restTotal = 30; }
+    this.setState(patch);
+  }
+
+  scrollToPhone() {
+    try {
+      if (!this.state.isMobile) return;
+      const el = document.getElementById('prototype');
+      if (el) el.scrollIntoView({ behavior: this.lowMotion() ? 'auto' : 'smooth', block: 'start' });
+    } catch (e) {}
+  }
+
+  buildPlan() {
+    const s = this.state;
+    const LIB = {
+      Neck: [['Chin tucks','× 8','Chin tucks, lying down','× 6'],['Neck side bend','20 sec each side','Supported side bend','15 sec each side'],['Shoulder rolls','× 10','Small shoulder rolls','× 8'],['Upper trap stretch','20 sec each side','Gentle trap release','15 sec each side'],['Neck rotation','× 6 each side','Half-range rotation','× 5 each side']],
+      Shoulder: [['Pendulum swings','× 10','Supported pendulum','× 8'],['Wall slides','× 8','Table slides, seated','× 8'],['Band external rotation','× 10','Rotation, no band','× 8'],['Doorway stretch','30 sec','Low doorway stretch','20 sec'],['Shoulder blade squeeze','× 10','Seated blade squeeze','× 8']],
+      'Lower back': [['Pelvic tilts','× 10','Small pelvic tilts','× 8'],['Knee-to-chest stretch','30 sec each side','Supported single knee','20 sec each side'],['Cat–cow','× 8','Seated cat–cow','× 8'],['Glute bridge','× 8','Half bridge','× 6'],["Child's pose",'30 sec','Seated forward lean','20 sec']],
+      Knee: [['Seated knee extension','× 8 each side','Quad set, seated','× 8 each side'],['Heel slides','× 10','Heel slides, half range','× 8'],['Supported mini squat','× 6 · hold a chair','Sit-to-stand, high chair','× 5'],['Calf raise at the wall','× 10','Seated calf raise','× 10'],['Hamstring stretch','30 sec each side','Seated hamstring stretch','20 sec each side']],
+      Hip: [['Clamshells','× 10 each side','Small-range clamshells','× 8 each side'],['Glute bridge','× 8','Half bridge','× 6'],['Hip flexor stretch','30 sec each side','Seated hip flexor stretch','20 sec each side'],['Standing hip abduction','× 8 · hold a chair','Seated hip abduction','× 8'],['Seated march','× 10','Slow seated march','× 8']],
+      Ankle: [['Ankle alphabet','A to Z, each side','Ankle circles','× 8 each way'],['Calf raise','× 10','Seated calf raise','× 10'],['Towel scrunches','× 10','Toe spreads','× 8'],['Balance at the counter','20 sec each side','Two-hand supported balance','15 sec'],['Ankle pumps','× 15','Slow ankle pumps','× 10']],
+      'Whole body': [['Sit-to-stand','× 6','Sit-to-stand, high chair','× 5'],['Wall push-up','× 8','Wall push-up, close stance','× 6'],['Seated march','× 10','Slow seated march','× 8'],['Standing side reach','× 6 each side','Seated side reach','× 6 each side'],['March in place','1 min','Seated march','45 sec']]
+    };
+    const ORDER = ['Neck','Shoulder','Lower back','Knee','Hip','Ankle','Whole body'];
+    const U = (id, w) => './img/pf-' + id + '.jpg';
+    const IMG = {
+      Neck: ['photo-1758599879824-70312ad2da9f', 'A person doing neck stretches on a mat at home'],
+      Shoulder: ['photo-1552196527-bffef41ef674', 'A woman stretching her arms and shoulders'],
+      'Lower back': ['photo-1592967547589-e94f6cd77af9', 'A seated back stretch on a mat at home'],
+      Knee: ['photo-1649751361457-01d3a696c7e6', 'A physiotherapist guiding a knee bend'],
+      Hip: ['photo-1538246602307-d170c61c435e', 'A woman doing a glute bridge on a mat'],
+      Ankle: ['photo-1758599879039-625fda430fb7', 'Bare feet on a yoga mat at home, ready for ankle exercises'],
+      'Whole body': ['photo-1758612897617-88c9c45ed47a', 'A grandfather and grandson exercising together indoors']
+    };
+    const areas = ORDER.filter(a => s.focus.includes(a));
+    const use = areas.length ? areas : ['Knee'];
+    const want = { 10: 5, 20: 6, 30: 8 }[s.length] || 5;
+    const sets = s.length === 10 ? 2 : 3;
+    const moves = [];
+    for (let k = 0; k < 5 && moves.length < want; k++) for (const a of use) { if (moves.length < want) moves.push(LIB[a][k].concat([a])); }
+    const gentleAll = s.discomfort >= 7;
+    const list = moves.map((m, i) => {
+      const fmt = (d) => d.charAt(0) === '×' ? sets + ' ' + d : d;
+      return { n: String(i + 1), area: m[4], img: U(IMG[m[4]][0], 700), thumb: U(IMG[m[4]][0], 160), imgAlt: IMG[m[4]][1], base: m[0], baseDose: fmt(m[1]), light: m[2], lightDose: fmt(m[3]), name: gentleAll ? m[2] : m[0], dose: gentleAll ? fmt(m[3]) : fmt(m[1]) };
+    });
+    const focusLabel = use.length > 2 ? use.slice(0, 2).join(', ') + ' +' + (use.length - 2) : use.join(' & ');
+    const focusShort = use.length === 1 ? use[0] : 'Body';
+    const goalNoun = { recovery: 'recovery', mobility: 'mobility', consistency: 'consistency', stronger: 'strength' }[s.goal];
+    const weeks = { recovery: 6, mobility: 4, consistency: 4, stronger: 8 }[s.goal];
+    const levelWord = s.discomfort >= 7 ? 'Very gentle' : (s.discomfort >= 4 || s.aid) ? 'Gentle' : 'Steady';
+    const level = s.discomfort >= 7 ? 'Very gentle · seated first' : (s.discomfort >= 4 || s.aid) ? 'Gentle · seated options' : 'Steady · standing options';
+    const dc = s.days.reduce((a, b) => a + b, 0);
+    const weekdays = s.days.slice(0, 5).every(Boolean) && !s.days[5] && !s.days[6];
+    const dayText = dc === 7 ? 'every day' : weekdays ? 'weekdays' : dc === 0 ? 'on days you choose' : dc + ' days a week';
+    const area = use.length === 1 ? use[0].toLowerCase() : 'multi-area';
+    const title = levelWord + ' ' + area + ' ' + goalNoun;
+    return {
+      moves: list, count: list.length, focusLabel, focusShort, focusShortLower: use.length === 1 ? use[0].toLowerCase() : 'body',
+      title, titleCap: title, weeks, level, daysCount: dc, img: U(IMG[use[0]][0], 800), imgAlt: IMG[use[0]][1],
+      perWeek: dc + ' per week', tag: s.aid || s.discomfort >= 4 ? 'Seated option' : 'Standing',
+      meta: s.length + ' min · ' + list.length + ' movements',
+      sentence: 'A ' + weeks + '-week ' + area + ' ' + goalNoun + ' routine, ' + s.length + ' minutes a day, ' + dayText + '.'
+    };
+  }
+
+  submitEmail() {
+    const v = (this.state.email || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { this.setState({ emailErr: v ? 'That doesn\'t look like an email yet — check for typos.' : 'Enter an email to start, or continue as a guest.' }); return; }
+    const local = v.split('@')[0].split(/[^A-Za-z]/)[0] || '';
+    const name = local.length >= 2 ? local.charAt(0).toUpperCase() + local.slice(1).toLowerCase() : 'there';
+    this.setState({ userName: name, screen: 'splash', splashSecs: 0, emailErr: '' });
+  }
+
+  afterRest() {
+    this.setState(s => ({ screen: 'session', moveIdx: s.moveIdx + 1 }));
+  }
+
+  renderVals() {
+    const s = this.state;
+    const dark = s.theme === 'dark';
+    const P = dark
+      ? { primary: '#2FBF9B', tint: '#152A24', progress: '#C8E85A', line: '#24352E', line2: '#2A3D36', on: '#06120E', muted: '#98A9A1', body: '#2A3D36', bodyOn: '#2FBF9B' }
+      : { primary: '#146B5E', tint: '#E7F3EC', progress: '#6E8B12', line: '#E2DFD3', line2: '#D9D6C9', on: '#FFFFFF', muted: '#5C665F', body: '#CFE3D9', bodyOn: '#146B5E' };
+    const plan = this.buildPlan();
+    const isMobile = s.isMobile;
+
+    const ORDER = ['signin','splash','welcome','focus','goal','comfort','plan','home','routine','session','rest','effort','complete','progress','summary','log','you'];
+    const NAMES = { signin:'Sign in', splash:'01 · Splash', welcome:'02 · Welcome', focus:'05 · Focus area', goal:'06 · Goal setup', comfort:'07 · Comfort & pace', plan:'09 · Plan ready', home:'10 · Home', routine:'11 · Routine detail', session:'12 · Guided session', rest:'13 · Rest timer', effort:'14 · Effort check', complete:'15 · Session complete', progress:'16 · Progress', summary:'18 · Weekly summary', log:'20 · Symptom log', you:'27 · You & settings' };
+    const sc = {}; ORDER.forEach(k => { sc[k] = s.screen === k; });
+    const nav = (k) => () => this.setState({ screen: k, leaveOpen: false, logSaved: k === 'log' ? false : s.logSaved });
+    const go = {}; ORDER.forEach(k => { go[k] = nav(k); });
+    const idx = ORDER.indexOf(s.screen);
+
+    // session
+    const mi = Math.min(s.moveIdx, plan.count - 1);
+    const m = plan.moves[mi] || plan.moves[0];
+    const isLight = s.lighter[mi] !== undefined ? s.lighter[mi] : s.discomfort >= 7;
+    const cur = { img: m.img, imgAlt: (isLight ? m.light : m.base) + ' demonstration', n: mi + 1, name: isLight ? m.light : m.base, dose: isLight ? m.lightDose : m.baseDose, lighter: isLight,
+      how: isLight ? 'Smaller range, more support. A mild stretch is expected — sharp pain is not.' : 'Move slowly through a comfortable range. Stop before any sharp discomfort.',
+      hardLabel: isLight ? 'Back to full' : 'Too hard' };
+    const last = mi >= plan.count - 1;
+    const nextM = plan.moves[Math.min(mi + 1, plan.count - 1)];
+    const mm = Math.floor(s.sessionSecs / 60), ss = s.sessionSecs % 60;
+
+    const focusChips = ['Neck','Shoulder','Lower back','Knee','Hip','Ankle','Whole body'].map(a => {
+      const on = s.focus.includes(a);
+      return { label: a, on, cls: on ? 'on' : '', toggle: () => this.setState(st => ({ focus: st.focus.includes(a) ? st.focus.filter(x => x !== a) : st.focus.concat([a]) })) };
+    });
+    const fOn = (a) => (s.focus.includes(a) || s.focus.includes('Whole body')) ? P.bodyOn : P.body;
+    const bodyFill = { Neck: fOn('Neck'), Back: fOn('Lower back'), Shoulder: fOn('Shoulder'), Hip: fOn('Hip'), Knee: fOn('Knee'), Ankle: fOn('Ankle') };
+
+    const goalOpts = [
+      { id: 'recovery', label: 'Support my recovery', desc: 'Rebuild movement after injury or surgery', path: 'M12 3a9 9 0 1 0 9 9M12 8v4l3 2' },
+      { id: 'mobility', label: 'Improve mobility', desc: 'Move with less stiffness day to day', path: 'M4 20l6-6 4 4 6-8' },
+      { id: 'consistency', label: 'Build consistency', desc: 'Turn movement into a daily habit', path: 'M20 6L9 17l-5-5' },
+      { id: 'stronger', label: 'Get stronger safely', desc: 'Add load gradually at your own pace', path: 'M12 3v18M6 9l6-6 6 6' }
+    ].map(g => { const on = s.goal === g.id; return Object.assign({}, g, { on, cls: on ? 'on' : '', icoBg: on ? P.primary : P.tint, icoInk: on ? P.on : P.primary, pick: () => this.setState({ goal: g.id }) }); });
+
+    const lengthOpts = [10, 20, 30].map(n => { const on = s.length === n; return { label: n + ' min', on, cls: on ? 'on' : '', pick: () => this.setState({ length: n }) }; });
+    const discWords = ['None','Barely there','Very mild','Mild','Noticeable','Moderate','Distracting','Strong','Very strong','Severe','Worst imaginable'];
+    const DAYS = [['M','Monday'],['T','Tuesday'],['W','Wednesday'],['T','Thursday'],['F','Friday'],['S','Saturday'],['S','Sunday']];
+    const dayChips = DAYS.map((d, i) => { const on = !!s.days[i]; return { label: d[0], full: d[1] + (on ? ', on' : ', off'), on, cls: on ? 'on' : '', toggle: () => this.setState(st => { const nd = st.days.slice(); nd[i] = nd[i] ? 0 : 1; return { days: nd }; }) }; });
+
+    const effortOpts = [
+      { label: 'Easy', desc: 'Could have done more' }, { label: 'Comfortable', desc: 'About right' },
+      { label: 'Challenging', desc: 'Hard, but manageable' }, { label: 'Too much', desc: 'Ease off tomorrow' }
+    ].map((e, i) => { const on = s.effort === i; const c = (k) => k <= i ? P.progress : P.line2; return Object.assign({}, e, { on, cls: on ? 'on' : '', b1: c(0), b2: c(1), b3: c(2), b4: c(3), pick: () => this.setState({ effort: i }) }); });
+
+    const usedLighter = Object.keys(s.lighter).some(k => s.lighter[k]);
+    const effortWord = ['easy','comfortable','challenging','too much'][s.effort];
+    const completeLine = (usedLighter ? 'You used a lighter variant — tomorrow starts gently. ' : '') + 'Logged as ' + effortWord + '. Nicely done, ' + s.userName + '.';
+    const totalDone = s.doneToday;
+    const streak = 6 + (totalDone > 0 ? 1 : 0);
+
+    const tabsDef = [
+      { k: 'home', label: 'Home', path: 'M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', also: ['routine'] },
+      { k: 'progress', label: 'Progress', path: 'M3 3v18h18M7 15l4-4 3 3 5-6', also: ['summary'] },
+      { k: 'log', label: 'Log', path: 'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z', also: [] },
+      { k: 'you', label: 'You', path: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6', also: [] }
+    ];
+    const tabs = tabsDef.map(t => { const on = s.screen === t.k || t.also.includes(s.screen); return { label: t.label, path: t.path, on, cls: on ? 'on' : '', go: nav(t.k) }; });
+    const showTabs = ['home','progress','log','you'].includes(s.screen);
+
+    const bars = [40, 70, 20, 85, 60, 95, 50];
+    const weekBars = bars.map((h, i) => ({ h: (i === 6 && totalDone ? 100 : h) + '%', c: i === 5 || (i === 6 && totalDone) ? P.progress : (h < 30 ? P.line : P.primary) }));
+
+    const logTagList = ['Stiff', 'Swollen', 'Sharp pain', 'Tired', 'Better than yesterday'];
+    const logTags = logTagList.map(t => { const on = s.logTagsOn.includes(t); return { label: t, on, cls: on ? 'on' : '', toggle: () => this.setState(st => ({ logSaved: false, logTagsOn: st.logTagsOn.includes(t) ? st.logTagsOn.filter(x => x !== t) : st.logTagsOn.concat([t]) })) }; });
+    const logAdvice = (s.logLevel >= 7 || s.logTagsOn.includes('Sharp pain'))
+      ? 'Tomorrow switches to lighter variants. If sharp pain continues, check in with your physiotherapist.'
+      : 'Your plan stays as it is. This lands in your weekly summary.';
+
+    const setting = (key, label, short, desc) => { const on = key === 'theme' ? dark : !!s[key]; return { label, short: (on ? '✓ ' : '') + short, desc, on, cls: on ? 'on' : '', track: on ? P.primary : P.line2, justify: on ? 'flex-end' : 'flex-start', toggle: () => this.setState(st => key === 'theme' ? { theme: st.theme === 'dark' ? 'light' : 'dark' } : { [key]: !st[key] }) }; };
+    const settings = [
+      setting('largeText', 'Larger text', 'Larger text', 'Bumps reading sizes up a step'),
+      setting('calm', 'Reduce motion', 'Reduce motion', 'Turns off animation and auto-play'),
+      setting('theme', 'Dark theme', 'Dark theme', 'Same contrast floor, lower glare')
+    ];
+
+    const chaptersDef = [
+      { num: '01 · SET UP', title: 'Six honest questions. A plan you agreed to.', body: 'Setup asks where it hurts, what you are working toward and how you feel today — each step reversible, each explaining why it asks. No weight, no BMI, no diagnosis.', why: 'People trust an app that tells them what will happen before it happens.', cta: 'Tap a body area on the phone', screen: 'focus' },
+      { num: '02 · MOVE', title: 'Ten minutes, one movement at a time.', body: 'Sets, reps and technique are guided step by step, with a demo and a safety note attached to every movement. Nothing to remember, no paper sheet to lose.', why: '6 in 10 people could not recall their prescribed rep count.', cta: 'Start the guided session', screen: 'session' },
+      { num: '03 · ADAPT', title: '“Too hard” sits right beside “next”.', body: 'One tap swaps in a lighter variant and keeps the session running. Nothing resets, nothing is lost, and tomorrow\'s plan adjusts quietly. A bad day costs nothing.', why: '“When it hurt I just stopped the whole week.”', cta: 'Try the downshift', screen: 'session' },
+      { num: '04 · REST', title: 'Rest is a screen, not dead time.', body: 'A countdown that announces itself to screen readers, with “+30 sec” given the same weight as “skip”. Safety guidance lands exactly where it gets read.', why: 'Resting is not the lesser choice — the interface should never imply it is.', cta: 'Watch the timer run', screen: 'rest' },
+      { num: '05 · SEE PROGRESS', title: 'Slow progress, finally visible.', body: 'Consistency and comfort trends build week on week, so change that is imperceptible day to day becomes something you can actually see.', why: 'Without a record, effort feels wasted and motivation drains.', cta: 'Open Progress', screen: 'progress' },
+      { num: '06 · HAND OVER', title: 'A summary your physio reads in a minute.', body: 'Sessions, comfort trend and the moments you pressed “too hard” — written for the person who prescribed the plan, and shared only when you choose.', why: 'Both physiotherapists we spoke to asked for exactly this.', cta: 'View the weekly summary', screen: 'summary' }
+    ];
+    const chapters = chaptersDef.map((c, i) => Object.assign({}, c, { i: String(i + 1), cls: s.chapter === i + 1 ? 'active' : '', show: () => { this.goChapter(i + 1); this.scrollToPhone(); } }));
+
+    const featDef = [
+      { group: 'Move', title: 'Guided sessions', body: 'One movement at a time with demo, dose and a safety note — capped at ten minutes by default.', path: 'M7 4v16l13-8z', screen: 'session' },
+      { group: 'Move', title: 'Routine library', body: 'Search and filter movements by area, position and equipment, then add one to today.', path: 'M4 5h16M4 12h16M4 19h10', screen: 'routine' },
+      { group: 'Adapt', title: 'Too-hard downshift', body: 'Swap to a lighter variant mid-session without losing progress or breaking a streak.', path: 'M12 5v14M5 12l7 7 7-7', screen: 'session' },
+      { group: 'Adapt', title: 'Effort check', body: 'Four intensity marks in the product\'s own icon language tune tomorrow\'s session.', path: 'M5 20v-4M10 20v-8M15 20v-12M20 20V4', screen: 'effort' },
+      { group: 'Adapt', title: 'Symptom log', body: 'Pain is an input, not a failure. Log it in seconds and the plan responds.', path: 'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z', screen: 'log' },
+      { group: 'Track', title: 'Progress & insights', body: 'Consistency, comfort trend and streaks that pause — rather than punish — on rest days.', path: 'M3 3v18h18M7 15l4-4 3 3 5-6', screen: 'progress' },
+      { group: 'Track', title: 'Weekly physio summary', body: 'A one-minute read for your clinician, shared only when you choose.', path: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5', screen: 'summary' },
+      { group: 'Care', title: 'Gentle reminders', body: 'One check-in a day at a time you pick, with quiet hours. No shaming if you miss it.', path: 'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0', screen: 'you' },
+      { group: 'Care', title: 'Leave without losing', body: 'Keep going, save early or discard — completed movements are kept whichever you choose.', path: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9', screen: 'session', leave: true }
+    ];
+    const filters = ['All', 'Move', 'Adapt', 'Track', 'Care'];
+    const featFilters = filters.map(f => { const on = s.featFilter === f; return { label: f, on, cls: on ? 'on' : '', pick: () => this.setState({ featFilter: f }) }; });
+    const features = featDef.filter(f => s.featFilter === 'All' || f.group === s.featFilter).map(f => Object.assign({}, f, { ink: P.primary, show: () => {
+      this.setState({ screen: f.screen, leaveOpen: !!f.leave, logSaved: false });
+      try { const el = document.getElementById('prototype'); if (el) el.scrollIntoView({ behavior: this.lowMotion() ? 'auto' : 'smooth', block: 'center' }); } catch (e) {}
+    } }));
+
+    const statDef = [[7, 10, 'stopped their home exercises within a month'], [6, 10, 'could not recall their prescribed rep count'], [8, 10, 'wanted to know whether pain that day was normal'], [2, 2, 'physiotherapists asked for a summary they could read in a minute']];
+    const stats = statDef.map(d => ({ value: Math.round(d[0] * s.count), of: d[1], pct: Math.round(d[0] / d[1] * 100 * s.count) + '%', label: d[2] }));
+    const quotes = ["I don't know if I'm doing it right, so I do it less.", 'Twenty minutes is a lot on a work night. Ten I could manage.', 'When it hurt I just stopped the whole week.'];
+    const quoteDots = quotes.map((q, i) => ({ on: s.quote === i, cls: s.quote === i ? 'on' : '', label: 'Quote ' + (i + 1), pick: () => this.setState({ quote: i }) }));
+
+    const days14 = Array.from({ length: 14 }, (_, i) => {
+      if (i === 0) return { cls: 'clinic', label: isMobile ? '' : 'Clinic', title: 'Day 1 · clinic visit' };
+      if (s.withApp) return { cls: 'app', label: '✓', title: 'Day ' + (i + 1) + ' · guided session' };
+      return { cls: '', label: isMobile ? '' : String(i + 1), title: 'Day ' + (i + 1) + ' · unsupervised' };
+    });
+
+    const BEFORE = ['Setup could only go forwards.', 'Home showed a progress bar filled to 4% with nothing completed.', 'Password errors appeared only after submission.', 'No way out of a session once it began.', 'Emoji stood in for effort ratings.', 'Chips and toggles as small as 18px tall.'];
+    const AFTER = ['Back control and a progress marker on all six steps.', '“0 of 3 sessions done today · not started · about 10 minutes”.', 'Rules stated up front; continue disabled with a reason.', 'Exit sheet with keep going, save early, or discard.', 'Four intensity marks in the product\'s own icon language.', 'Every interactive element at 44px or above.'];
+    const audit = (s.showBefore ? BEFORE : AFTER).map(t => ({ text: t, mark: s.showBefore ? '✕' : '✓', dotBg: s.showBefore ? 'var(--cautionBg)' : 'var(--tint)', dotInk: s.showBefore ? 'var(--caution)' : 'var(--primary)', border: s.showBefore ? 'var(--line)' : 'var(--line)' }));
+
+    const screensAll = ['Splash','Welcome','Create account','About you','Focus area','Goal setup','Comfort & pace','Reminder setup','Plan ready','Home','Routine detail','Guided session','Rest timer','Effort check','Session complete','Progress','Wellness insights','Weekly summary','Share with physio','Symptom log','History','Routine library','Movement detail','Leave session','Sign in','Reset password','Profile','Reminders','Accessibility','Offline state','Help & support'];
+    const mq = screensAll.map((n, i) => ({ n: String(i + 1).padStart(2, '0'), name: n }));
+    const marquee = mq.concat(mq);
+
+    const faqData = [
+      { question: 'What is Physiofit Tracker?', answer: 'A conceptual home physiotherapy companion. It keeps a recovery routine going between clinic visits: a realistic plan, guided ten-minute sessions, a record of how your body responded, and a weekly summary worth showing your physiotherapist.' },
+      { question: 'Does it give medical advice or diagnose anything?', answer: 'No. Physiofit Tracker is a wellness and movement-tracking concept, not a medical device. Routines are goal-based, not prescriptions, and the interface says so wherever you might assume otherwise. Always follow your clinician\'s advice first.' },
+      { question: 'What happens when an exercise hurts?', answer: 'Tap “Too hard” and a lighter variant replaces the movement without stopping the session. You can also log discomfort any time; the plan eases off the next day instead of breaking your streak. If pain is sharp or continues, the app suggests checking in with your physiotherapist.' },
+      { question: 'How long is a session?', answer: 'Ten minutes by default, because that is what people told us they could actually keep up on a work night. You can choose 20 or 30 minutes during setup or later.' },
+      { question: 'Can I share my progress with my physiotherapist?', answer: 'Yes, when you choose to. The weekly summary shows sessions completed, your comfort trend and any moments you pressed “too hard” — designed to be read in under a minute.' },
+      { question: 'Is it accessible for older adults or people using mobility aids?', answer: 'Accessibility was a starting constraint: 44px minimum targets, a 4.5:1 contrast floor in both themes, seated and supported variants as a first-class setting, announced timers and progress, visible focus and reduced motion.' },
+      { question: 'Where is my data stored, and can I download the app?', answer: 'In the concept, routines stay on your device unless you choose to sync. This is a self-initiated UI/UX project, so the App Store and Google Play links are placeholders and no real data is collected.' }
+    ];
+    const faqs = faqData.map((f, i) => Object.assign({}, f, { open: s.faqOpenIndex === i, iconTransform: s.faqOpenIndex === i ? 'rotate(45deg)' : 'rotate(0deg)', toggle: () => this.setState(st => ({ faqOpenIndex: st.faqOpenIndex === i ? null : i })) }));
+
+    const restPct = s.restTotal ? s.restLeft / s.restTotal : 0;
+    const homeStatus = totalDone === 0 ? 'not started · about ' + s.length + ' min' : 'sessions done today';
+
+    return {
+      userName: s.userName, email: s.email, emailShown: s.email || 'Guest · demo account',
+      emailCls: s.emailErr ? 'err' : '', emailInvalid: !!s.emailErr,
+      emailMsg: s.emailErr || ' ', emailMsgInk: s.emailErr ? 'var(--caution)' : 'var(--muted)',
+      setEmail: (e) => this.setState({ email: e.target.value, emailErr: '' }),
+      emailKey: (e) => { if (e.key === 'Enter') this.submitEmail(); },
+      submitEmail: () => this.submitEmail(),
+      guest: () => this.setState({ userName: 'Asha', screen: 'splash', splashSecs: 0, emailErr: '' }),
+      restartAll: () => this.setState({ screen: 'signin', email: '', emailErr: '', userName: 'Asha', doneToday: 0, moveIdx: 0, lighter: {}, sessionSecs: 0, leaveOpen: false, shared: false, logSaved: false, focus: ['Knee'], goal: 'recovery', discomfort: 3, length: 10 }),
+      themeBtn: dark ? '☀ Light theme' : '☾ Dark theme',
+      deviceCls: s.bare ? 'bare' : '', showSide: !s.isMobile,
+      shellCols: s.isMobile ? 'minmax(0,1fr)' : 'minmax(0,1fr) auto minmax(0,1fr)',
+      shellGap: s.isMobile ? '0' : '56px', shellPad: s.bare ? '0' : (s.isMobile ? '24px 12px' : '24px 40px'),
+      phoneJustify: 'center', mainWidth: s.bare ? '100%' : 'auto', auroraDisplay: s.bare ? 'none' : 'block',
+      jumps: ORDER.filter(k => k !== 'signin').map(k => ({ label: NAMES[k].replace(/^\d+ · /, ''), on: s.screen === k, cls: s.screen === k ? 'on' : '', go: nav(k) })),
+      rootCls: [dark ? 'dark' : '', s.largeText ? 'lg' : '', s.calm ? 'calm' : '', s.armed ? 'armed' : ''].join(' '),
+      isDark: dark, isLight: !dark, themeLabel: dark ? 'Switch to light theme' : 'Switch to dark theme',
+      toggleTheme: () => this.setState(st => ({ theme: st.theme === 'dark' ? 'light' : 'dark' })),
+      navDisplay: isMobile ? 'none' : 'flex', hamburgerDisplay: isMobile ? 'flex' : 'none',
+      mobileMenuOpen: isMobile && s.mobileMenuOpen,
+      toggleMobileMenu: () => this.setState(st => ({ mobileMenuOpen: !st.mobileMenuOpen })),
+      closeMobileMenu: () => this.setState({ mobileMenuOpen: false }),
+
+      storyCols: isMobile ? 'minmax(0,1fr)' : 'minmax(0,1fr) 360px',
+      storyAreas: isMobile ? '"b" "p"' : '"b p"',
+      phonePos: isMobile ? 'relative' : 'sticky', phonePad: isMobile ? '0 0 20px' : '110px 0 0',
+      heroPad: isMobile ? '48px 0 8px' : '72px 0 72px', heroVisPad: isMobile ? '0 0 56px' : '40px 0',
+      heroCardInset: isMobile ? '12px' : '-28px', chapterMin: isMobile ? 'auto' : '78vh',
+      chapters,
+
+      sc, go, screenName: NAMES[s.screen], screenCounter: 'Screen ' + (idx + 1) + ' of ' + ORDER.length + ' · from 31 designed',
+      screenAria: 'App prototype: ' + NAMES[s.screen],
+      statusInk: s.screen === 'splash' ? '#FFFFFF' : 'var(--ink)',
+      protoPrev: () => this.setState({ screen: ORDER[(idx - 1 + ORDER.length) % ORDER.length], leaveOpen: false }),
+      protoNext: () => this.setState({ screen: ORDER[(idx + 1) % ORDER.length], leaveOpen: false }),
+      restartProto: () => this.setState({ screen: 'splash', leaveOpen: false, moveIdx: 0, lighter: {}, sessionSecs: 0 }),
+
+      plan, focusChips, bodyFill, goalOpts, lengthOpts, dayChips, length: s.length,
+      discomfort: s.discomfort, discWord: discWords[s.discomfort], discPct: (s.discomfort * 10) + '%', discAria: s.discomfort + ' out of 10, ' + discWords[s.discomfort],
+      discUp: () => this.setState(st => ({ discomfort: Math.min(10, st.discomfort + 1) })),
+      discDown: () => this.setState(st => ({ discomfort: Math.max(0, st.discomfort - 1) })),
+      setDisc: (e) => this.setState({ discomfort: +e.target.value }),
+      aid: s.aid, aidCls: s.aid ? 'on' : '', aidTrack: s.aid ? P.primary : P.line2, aidJustify: s.aid ? 'flex-end' : 'flex-start',
+      toggleAid: () => this.setState(st => ({ aid: !st.aid })),
+      planCols: isMobile ? 'minmax(0,1fr)' : 'minmax(0,1.15fr) minmax(0,1fr)', planStickyPos: isMobile ? 'relative' : 'sticky',
+      openPlanInPhone: () => this.setState({ screen: 'plan', leaveOpen: false }),
+
+      doneToday: totalDone, donePct: Math.round(totalDone / 3 * 100) + '%', homeStatus,
+      startSession: () => this.setState({ screen: 'session', moveIdx: 0, lighter: {}, sessionSecs: 0, leaveOpen: false }),
+      cur, segs: plan.moves.map((x, i) => ({ cls: i <= mi ? 'on' : '' })), moveIdx: mi,
+      elapsed: mm + ':' + String(ss).padStart(2, '0'),
+      nextLabel: last ? 'Finish' : 'Next movement',
+      tooHard: () => this.setState(st => ({ lighter: Object.assign({}, st.lighter, { [mi]: !isLight }) })),
+      nextMove: () => this.setState(last ? { screen: 'effort' } : { screen: 'rest', restLeft: 30, restTotal: 30 }),
+      openLeave: () => this.setState({ leaveOpen: true }), closeLeave: () => this.setState({ leaveOpen: false }),
+      saveEarly: () => this.setState(st => ({ leaveOpen: false, screen: 'complete', doneToday: Math.min(3, st.doneToday + 1) })),
+      discard: () => this.setState({ leaveOpen: false, screen: 'home', moveIdx: 0, lighter: {} }),
+      leaveOpen: s.leaveOpen,
+
+      restText: Math.floor(s.restLeft / 60) + ':' + String(s.restLeft % 60).padStart(2, '0'),
+      restOffset: String((502.65 * (1 - restPct)).toFixed(1)), restAria: s.restLeft + ' seconds of rest left',
+      upNext: nextM ? (s.lighter[mi + 1] ? nextM.light : nextM.base) : '',
+      addRest: () => this.setState(st => ({ restLeft: st.restLeft + 30, restTotal: st.restTotal + 30 })),
+      skipRest: () => this.afterRest(),
+
+      effortOpts, finishSession: () => this.setState(st => ({ screen: 'complete', doneToday: Math.min(3, st.doneToday + 1) })),
+      completeLine, streak,
+      monthDone: 14 + totalDone, weekBars,
+      shareLabel: s.shared ? '✓ Ready to send — you choose who' : 'Share with my physiotherapist',
+      toggleShare: () => this.setState(st => ({ shared: !st.shared })),
+
+      logLevel: s.logLevel, logWord: discWords[s.logLevel], logTags, logSaved: s.logSaved, logAdvice,
+      logUp: () => this.setState(st => ({ logLevel: Math.min(10, st.logLevel + 1), logSaved: false })),
+      logDown: () => this.setState(st => ({ logLevel: Math.max(0, st.logLevel - 1), logSaved: false })),
+      saveLog: () => this.setState({ logSaved: true }),
+
+      settings, tabs, showTabs,
+
+      withApp: s.withApp, toggleGap: () => this.setState(st => ({ withApp: !st.withApp })),
+      gapTitle: s.withApp ? '1 clinic visit + 13 guided sessions' : '40 minutes with a physio. 13 days alone.',
+      gapSub: s.withApp ? 'Every day between appointments is recorded — and readable in a minute.' : 'This is a typical fortnight of recovery without support.',
+      gapBtn: s.withApp ? 'Show it without Physiofit' : 'Add Physiofit to the fortnight',
+      days14, dayGap: isMobile ? '4px' : '8px',
+
+      stats, quote: quotes[s.quote], quoteDots,
+      featFilters, features,
+      heroGridCols: isMobile ? 'minmax(0,1fr)' : 'minmax(0,1fr) minmax(0,1fr)',
+      showBefore: s.showBefore, showAfter: !s.showBefore,
+      beforeCls: s.showBefore ? 'on' : '', afterCls: s.showBefore ? '' : 'on',
+      pickBefore: () => this.setState({ showBefore: true }), pickAfter: () => this.setState({ showBefore: false }),
+      audit, marquee, faqs
+    };
+  }
+}
+</script>
+</body>
+</html>
